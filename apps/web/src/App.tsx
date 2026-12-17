@@ -209,6 +209,13 @@ export const App: React.FC = () => {
         }}
         canteenName={canteen?.Name || "Kantin Kampus"}
         cartItemCount={cartHook.totalItemsCount}
+        sellerPortalHref={buildBrowserPath(
+          isAuthenticated ? "/seller/dashboard" : "/seller/login",
+          window.location.search
+        )}
+        onOpenSellerPortal={() =>
+          navigateTo(isAuthenticated ? "/seller/dashboard" : "/seller/login")
+        }
       />
 
       {/* Main Content View */}
@@ -270,25 +277,9 @@ export const App: React.FC = () => {
         <p className="font-semibold text-slate-700">
           KantinQ — Sistem Pemesanan & Antrean Digital Kantin Kampus
         </p>
-        <div className="mt-1.5 flex items-center justify-center gap-3 text-[11px] text-slate-400">
-          <span>Tugas Besar Rekayasa Perangkat Lunak (RPL)</span>
-          <span>•</span>
-          <a
-            href={buildBrowserPath(
-              isAuthenticated ? "/seller/dashboard" : "/seller/login",
-              window.location.search
-            )}
-            onClick={(e) => {
-              e.preventDefault();
-              navigateTo(
-                isAuthenticated ? "/seller/dashboard" : "/seller/login"
-              );
-            }}
-            className="text-slate-500 hover:text-orange-600 underline underline-offset-2 transition-colors"
-          >
-            Portal Penjual
-          </a>
-        </div>
+        <p className="mt-1 text-[11px] text-slate-400">
+          Tugas Besar Rekayasa Perangkat Lunak (RPL)
+        </p>
       </footer>
     </div>
   );

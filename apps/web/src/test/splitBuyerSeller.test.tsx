@@ -48,13 +48,16 @@ describe("Split Buyer & Seller Interfaces", () => {
     });
   });
 
-  it("Buyer Navbar does NOT render Seller Dashboard or Menu Management tabs", () => {
+  it("Buyer Navbar does NOT render Seller Dashboard or Menu Management tabs and renders Portal Penjual entry", () => {
+    const handleOpenSellerPortal = vi.fn();
     render(
       <Navbar
         activeTab="order"
         onTabChange={vi.fn()}
         canteenName="Kantin Barokah"
         cartItemCount={0}
+        sellerPortalHref="/seller/login"
+        onOpenSellerPortal={handleOpenSellerPortal}
       />
     );
 
@@ -63,19 +66,33 @@ describe("Split Buyer & Seller Interfaces", () => {
     expect(screen.getByText("Pantau Antrean")).toBeInTheDocument();
     expect(screen.getByText("QR Kantin")).toBeInTheDocument();
 
+    const portalLink = screen.getByRole("link", { name: /Portal Penjual/i });
+    expect(portalLink).toBeInTheDocument();
+    expect(portalLink).toHaveAttribute("href", "/seller/login");
+    fireEvent.click(portalLink);
+    expect(handleOpenSellerPortal).toHaveBeenCalledTimes(1);
+
     expect(screen.queryByText("Dashboard Penjual")).not.toBeInTheDocument();
     expect(screen.queryByText("Kelola Menu")).not.toBeInTheDocument();
     expect(screen.queryByText("Manajemen Menu")).not.toBeInTheDocument();
   });
 
-  it("Buyer home renders subtle Portal Penjual link in footer", async () => {
+  it("Buyer home renders Portal Penjual entry in navbar and navigates to Seller Login", async () => {
     render(<App />);
 
     await waitFor(() => {
-      expect(screen.getByText("Portal Penjual")).toBeInTheDocument();
+      expect(
+        screen.getByRole("link", { name: /Portal Penjual/i })
+      ).toBeInTheDocument();
     });
     expect(screen.queryByText("Dashboard Penjual")).not.toBeInTheDocument();
     expect(screen.queryByText("Kelola Menu")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("link", { name: /Portal Penjual/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Portal Penjual KantinQ")).toBeInTheDocument();
+    });
   });
 
   it("Unauthenticated access to /seller/dashboard redirects to /seller/login", async () => {
