@@ -391,5 +391,26 @@ describe("useCart Hook", () => {
       expect(window.localStorage.getItem("kantinq_cart_1")).toContain("Nasi Ayam Geprek");
       expect(window.localStorage.getItem("kantinq_cart_2")).toContain("Es Teh Manis");
     });
+
+    it("should reload cart state without overwriting when canteenId changes on rerender", () => {
+      window.localStorage.setItem(
+        "kantinq_cart_2",
+        JSON.stringify([{ menu: mockMenu2, quantity: 2 }])
+      );
+      const { result, rerender } = renderHook(
+        ({ id }) => useCart(id),
+        { initialProps: { id: 1 } }
+      );
+
+      act(() => {
+        result.current.addToCart(mockMenu1);
+      });
+      expect(result.current.cart[0].menu.Id).toBe(mockMenu1.Id);
+
+      rerender({ id: 2 });
+      expect(result.current.cart.length).toBe(1);
+      expect(result.current.cart[0].menu.Id).toBe(mockMenu2.Id);
+      expect(result.current.cart[0].quantity).toBe(2);
+    });
   });
 });

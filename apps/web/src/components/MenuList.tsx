@@ -1,6 +1,7 @@
 import React from "react";
 import { MenuItem } from "@kantinq/shared";
 import { Plus, Minus, Coffee } from "lucide-react";
+import { formatRupiah } from "../utils/validation";
 
 export const MOCK_MENUS: MenuItem[] = [
   {
@@ -74,14 +75,6 @@ export const MenuList: React.FC<MenuListProps> = ({
   onUpdateQuantity,
   onResetSearch,
 }) => {
-  const formatRupiah = (val: number) => {
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      maximumFractionDigits: 0,
-    }).format(val);
-  };
-
   if (menus.length === 0) {
     return (
       <div className="bg-white rounded-2xl p-12 text-center border border-slate-200 shadow-xs">

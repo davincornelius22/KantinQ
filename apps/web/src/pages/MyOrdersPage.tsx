@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { OrderResponse } from "@kantinq/shared";
+import React, { useState, useEffect, useRef } from "react";
+import { OrderResponse, OrderStatus } from "@kantinq/shared";
 import { StatusBadge } from "../components/Badge";
 import { ApiClient } from "../services/api";
 import { formatRupiah, formatDate } from "../utils/validation";
@@ -27,6 +27,20 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({
 }) => {
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "done">("all");
+  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    };
+  }, []);
+
+  const showFeedback = (msg: string) => {
+    setSyncFeedback(msg);
+    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = setTimeout(() => setSyncFeedback(null), 3000);
+  };
 
   const handleSyncStatuses = async () => {
     if (orders.length === 0) return;
@@ -45,15 +59,27 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({
       if (onUpdateOrders) {
         onUpdateOrders(updatedList);
       }
-      setSyncFeedback("Status pesanan berhasil diperbarui!");
-      setTimeout(() => setSyncFeedback(null), 3000);
+      showFeedback("Status pesanan berhasil diperbarui!");
     } catch {
-      setSyncFeedback("Gagal memperbarui beberapa status pesanan.");
-      setTimeout(() => setSyncFeedback(null), 3000);
+      showFeedback("Gagal memperbarui beberapa status pesanan.");
     } finally {
       setIsSyncing(false);
     }
   };
+
+  const isActiveOrder = (status: OrderStatus) =>
+    status === OrderStatus.WAITING ||
+    status === OrderStatus.PROCESSING ||
+    status === OrderStatus.READY;
+
+  const activeCount = orders.filter((o) => isActiveOrder(o.Status)).length;
+  const doneCount = orders.length - activeCount;
+
+  const filteredOrders = orders.filter((o) => {
+    if (statusFilter === "active") return isActiveOrder(o.Status);
+    if (statusFilter === "done") return !isActiveOrder(o.Status);
+    return true;
+  });
 
   if (orders.length === 0) {
     return (
@@ -114,8 +140,50 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({
         </div>
       )}
 
+      {/* Status Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setStatusFilter("all")}
+          className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+            statusFilter === "all"
+              ? "bg-orange-600 text-white shadow-xs"
+              : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+          }`}
+        >
+          Semua ({orders.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setStatusFilter("active")}
+          className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+            statusFilter === "active"
+              ? "bg-orange-600 text-white shadow-xs"
+              : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+          }`}
+        >
+          Aktif ({activeCount})
+        </button>
+        <button
+          type="button"
+          onClick={() => setStatusFilter("done")}
+          className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+            statusFilter === "done"
+              ? "bg-orange-600 text-white shadow-xs"
+              : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+          }`}
+        >
+          Selesai ({doneCount})
+        </button>
+      </div>
+
       <div className="space-y-3">
-        {orders.map((order) => (
+        {filteredOrders.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+            Tidak ada pesanan pada kategori ini.
+          </div>
+        ) : (
+          filteredOrders.map((order) => (
           <button
             key={order.Id}
             type="button"
@@ -177,7 +245,8 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({
               </div>
             </div>
           </button>
-        ))}
+          ))
+        )}
       </div>
     </div>
   );

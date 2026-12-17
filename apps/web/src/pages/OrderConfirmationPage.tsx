@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { OrderResponse, OrderStatus } from "@kantinq/shared";
 import { StatusBadge } from "../components/Badge";
 import { ApiClient } from "../services/api";
-import { formatTime } from "../utils/validation";
+import { formatTime, formatRupiah } from "../utils/validation";
 import { logger } from "../utils/logger";
 import {
   CheckCircle,
@@ -30,6 +30,12 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
   );
 
   const [hasNotifiedReady, setHasNotifiedReady] = useState(false);
+
+  useEffect(() => {
+    setOrder(initialOrder);
+    setHasNotifiedReady(false);
+    setLastRefreshed(formatTime(new Date()));
+  }, [initialOrder]);
 
   const playNotificationSound = () => {
     try {
@@ -92,14 +98,6 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
 
     return () => clearTimeout(timer);
   }, [order.Id, order.Status]);
-
-  const formatRupiah = (val: number) => {
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      maximumFractionDigits: 0,
-    }).format(val);
-  };
 
   const steps = [
     { key: OrderStatus.WAITING, label: "Menunggu" },

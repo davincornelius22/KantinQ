@@ -31,6 +31,7 @@ export const MenuManagementPage: React.FC<MenuManagementPageProps> = ({
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingMenu, setEditingMenu] = useState<MenuItem | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Form State
   const [formData, setFormData] = useState<CreateMenuItemDto>({
@@ -135,6 +136,18 @@ export const MenuManagementPage: React.FC<MenuManagementPageProps> = ({
 
 
 
+  const availableCount = menus.filter((m) => m.IsAvailable).length;
+  const unavailableCount = menus.length - availableCount;
+
+  const filteredMenus = menus.filter((m) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      m.Name.toLowerCase().includes(q) ||
+      (m.Description && m.Description.toLowerCase().includes(q))
+    );
+  });
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       {/* Top Header */}
@@ -158,6 +171,28 @@ export const MenuManagementPage: React.FC<MenuManagementPageProps> = ({
         </button>
       </div>
 
+      {/* Search & Availability Summary Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+            Total: {menus.length}
+          </span>
+          <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+            Tersedia: {availableCount}
+          </span>
+          <span className="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">
+            Habis: {unavailableCount}
+          </span>
+        </div>
+        <input
+          type="text"
+          placeholder="Cari nama atau deskripsi menu..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 w-full sm:w-72"
+        />
+      </div>
+
       {/* Menu Table Card */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
@@ -172,14 +207,16 @@ export const MenuManagementPage: React.FC<MenuManagementPageProps> = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {menus.length === 0 ? (
+              {filteredMenus.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-slate-400">
-                    Belum ada menu yang didaftarkan. Klik tombol "Tambah Menu Baru" di atas.
+                    {menus.length === 0
+                      ? 'Belum ada menu yang didaftarkan. Klik tombol "Tambah Menu Baru" di atas.'
+                      : "Tidak ada menu yang cocok dengan pencarian."}
                   </td>
                 </tr>
               ) : (
-                menus.map((menu) => (
+                filteredMenus.map((menu) => (
                   <tr key={menu.Id} className="hover:bg-slate-50/70 transition">
                     <td className="px-6 py-4 font-bold text-slate-900 whitespace-nowrap">
                       {menu.Name}

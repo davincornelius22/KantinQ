@@ -4,7 +4,16 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { StatusBadge, QueueConditionBadge } from "../components/Badge";
 import { MenuList } from "../components/MenuList";
 import { CustomerOrderingPage } from "../pages/CustomerOrderingPage";
-import { OrderStatus, QueueCondition, MenuItem, Canteen } from "@kantinq/shared";
+import { MyOrdersPage } from "../pages/MyOrdersPage";
+import { MenuManagementPage } from "../pages/MenuManagementPage";
+import { OrderConfirmationPage } from "../pages/OrderConfirmationPage";
+import {
+  OrderStatus,
+  QueueCondition,
+  MenuItem,
+  Canteen,
+  OrderResponse,
+} from "@kantinq/shared";
 
 const mockCanteen: Canteen = {
   Id: 1,
@@ -231,6 +240,85 @@ describe("Component Unit Tests", () => {
       const submitBtn = screen.getByRole("button", { name: /Buat Pesanan/i });
       fireEvent.click(submitBtn);
       expect(screen.getByText("Nama pemesan wajib diisi")).toBeInTheDocument();
+    });
+  });
+
+  describe("P13 Fixes & Small Features", () => {
+    const sampleOrders: OrderResponse[] = [
+      {
+        Id: 1,
+        CanteenId: 1,
+        QueueNumber: "A-001",
+        CustomerName: "Budi",
+        TotalAmount: 15000,
+        Status: OrderStatus.WAITING,
+        CreatedAt: new Date().toISOString(),
+        CompletedAt: null,
+        OrderItems: [],
+      },
+      {
+        Id: 2,
+        CanteenId: 1,
+        QueueNumber: "A-002",
+        CustomerName: "Siti",
+        TotalAmount: 20000,
+        Status: OrderStatus.COMPLETED,
+        CreatedAt: new Date().toISOString(),
+        CompletedAt: new Date().toISOString(),
+        OrderItems: [],
+      },
+    ];
+
+    it("MyOrdersPage filters orders by Aktif and Selesai tabs", () => {
+      render(
+        <MyOrdersPage
+          orders={sampleOrders}
+          onClearHistory={vi.fn()}
+          onViewOrderDetail={vi.fn()}
+        />
+      );
+      expect(screen.getByText("Budi")).toBeInTheDocument();
+      expect(screen.getByText("Siti")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: /Aktif \(1\)/i }));
+      expect(screen.getByText("Budi")).toBeInTheDocument();
+      expect(screen.queryByText("Siti")).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: /Selesai \(1\)/i }));
+      expect(screen.getByText("Siti")).toBeInTheDocument();
+      expect(screen.queryByText("Budi")).not.toBeInTheDocument();
+    });
+
+    it("MenuManagementPage displays summary counts and filters by search query", () => {
+      render(
+        <MenuManagementPage
+          canteenId={1}
+          menus={mockMenus}
+          onRefreshMenus={vi.fn()}
+        />
+      );
+      expect(screen.getByText("Total: 2")).toBeInTheDocument();
+      expect(screen.getByText("Tersedia: 1")).toBeInTheDocument();
+      expect(screen.getByText("Habis: 1")).toBeInTheDocument();
+
+      const searchInput = screen.getByPlaceholderText(
+        "Cari nama atau deskripsi menu..."
+      );
+      fireEvent.change(searchInput, { target: { value: "Jeruk" } });
+      expect(screen.getByText("Es Jeruk")).toBeInTheDocument();
+      expect(screen.queryByText("Nasi Uduk Spesial")).not.toBeInTheDocument();
+    });
+
+    it("OrderConfirmationPage syncs displayed order when order prop updates", () => {
+      const { rerender } = render(
+        <OrderConfirmationPage order={sampleOrders[0]} onBackToMenu={vi.fn()} />
+      );
+      expect(screen.getAllByText("A-001").length).toBeGreaterThan(0);
+
+      rerender(
+        <OrderConfirmationPage order={sampleOrders[1]} onBackToMenu={vi.fn()} />
+      );
+      expect(screen.getAllByText("A-002").length).toBeGreaterThan(0);
     });
   });
 });

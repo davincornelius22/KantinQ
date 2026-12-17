@@ -20,6 +20,7 @@ import {
   ListOrdered,
 } from "lucide-react";
 import { logger } from "../utils/logger";
+import { formatRupiah, formatTime } from "../utils/validation";
 
 interface SellerDashboardPageProps {
   canteenId: number;
@@ -75,19 +76,6 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({ cantee
     } finally {
       setActionLoadingId(null);
     }
-  };
-
-  const formatRupiah = (val: number) => {
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      maximumFractionDigits: 0,
-    }).format(val);
-  };
-
-  const formatTime = (dateStr: string | Date) => {
-    const d = new Date(dateStr);
-    return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
   };
 
   return (

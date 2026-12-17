@@ -367,6 +367,7 @@ export const CustomerOrderingPage: React.FC<CustomerOrderingPageProps> = ({
                       <button
                         type="button"
                         onClick={() => onUpdateQuantity(item.menu.Id, -1)}
+                        aria-label={`Kurangi keranjang ${item.menu.Name}`}
                         className="w-6 h-6 rounded flex items-center justify-center bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer"
                       >
                         <Minus className="w-3 h-3" />
@@ -386,6 +387,7 @@ export const CustomerOrderingPage: React.FC<CustomerOrderingPageProps> = ({
                       <button
                         type="button"
                         onClick={() => onRemoveFromCart(item.menu.Id)}
+                        aria-label={`Hapus ${item.menu.Name}`}
                         className="w-6 h-6 rounded flex items-center justify-center text-rose-500 hover:bg-rose-50 ml-1 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
