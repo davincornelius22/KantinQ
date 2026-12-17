@@ -95,8 +95,9 @@ Naskah dan skenario panduan perekaman layar (*screen recording script*) untuk pe
 
 ### 📌 Bagian 6: Pengelolaan Antrean di Dashboard Penjual (02:25 - 03:00)
 * **Tindakan Visual**:
-  * Klik tab **"Dashboard Penjual"** (`SellerDashboardPage`).
-  * Tunjukkan 6 kartu ringkasan: Pesanan Hari Ini, Antrean Menunggu, Sedang Diproses, Siap Diambil, Selesai, dan Total Omset Harian.
+  * Dari halaman pembeli, klik tautan **"Portal Penjual"** di footer (atau buka `/kantinq/seller/login`).
+  * Login pada **Portal Penjual KantinQ** menggunakan kredensial demo (`Username`: `penjual`, `PIN`: `1234`, dapat dikonfigurasi via `VITE_SELLER_USERNAME` / `VITE_SELLER_PIN`).
+  * Setelah masuk ke **Dashboard Pesanan** (`/kantinq/seller/dashboard`), tunjukkan navbar khusus penjual (*Dashboard Pesanan*, *Manajemen Menu*, *Lihat Pantau Antrean*, *Logout*) dan 6 kartu ringkasan.
   * Cari pesanan Budi Santoso:
     1. Klik tombol **"Mulai Masak"**: status berubah menjadi `DIPROSES`.
     2. Klik tombol **"Pesanan Siap"**: status berubah menjadi `SIAP DIAMBIL`.

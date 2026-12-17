@@ -311,5 +311,20 @@ main ─────────────────────────
 
 ---
 
+## 7. Buyer vs Seller Layout & Route Separation
+
+Antarmuka **Pembeli (Buyer)** dan **Penjual (Seller)** dipisahkan untuk menjaga kejelasan pengalaman pengguna:
+
+* **Buyer / Public Layout (`/`)**:
+  * `Navbar.tsx` hanya menampilkan tab pembeli/publik: **Pesan Menu**, **Pesanan Saya**, **Pantau Antrean**, dan **QR Kantin**.
+  * Footer menyediakan tautan sekunder **Portal Penjual** untuk akses cepat ke halaman penjual.
+* **Seller Layout (`/seller/login`, `/seller/dashboard`, `/seller/menu`)**:
+  * Dilindungi oleh `ProtectedSellerRoute.tsx` dan sesi `sessionStorage` via `authService.ts` + `useSellerAuth.ts`.
+  * Akses ke `/seller/dashboard` atau `/seller/menu` tanpa sesi aktif otomatis diarahkan ke `/seller/login` (`SellerLoginPage.tsx`).
+  * `SellerNavbar.tsx` hanya menampilkan aksi penjual: **Dashboard Pesanan**, **Manajemen Menu**, **Lihat Pantau Antrean**, dan **Logout**.
+  * Kredensial demo dapat dikonfigurasi via `VITE_SELLER_USERNAME` (default: `penjual`) dan `VITE_SELLER_PIN` (default: `1234`). Untuk produksi nyata, validasi autentikasi dan otorisasi wajib ditegakkan melalui middleware server-side di `apps/api`.
+
+---
+
 *Generated: 2026-11-25 | Assignment P12 — Rekayasa Perangkat Lunak (RPL)*
 

@@ -2,13 +2,11 @@ import React from "react";
 import {
   UtensilsCrossed,
   Users,
-  LayoutDashboard,
-  BookOpen,
   QrCode,
   ClipboardList,
 } from "lucide-react";
 
-export type NavTab = "order" | "myorders" | "queue" | "dashboard" | "menu" | "canteen";
+export type NavTab = "order" | "myorders" | "queue" | "canteen";
 
 interface NavbarProps {
   activeTab: NavTab;
@@ -39,16 +37,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       id: "queue" as NavTab,
       label: "Pantau Antrean",
       icon: <Users className="w-4 h-4" />,
-    },
-    {
-      id: "dashboard" as NavTab,
-      label: "Dashboard Penjual",
-      icon: <LayoutDashboard className="w-4 h-4" />,
-    },
-    {
-      id: "menu" as NavTab,
-      label: "Kelola Menu",
-      icon: <BookOpen className="w-4 h-4" />,
     },
     {
       id: "canteen" as NavTab,
